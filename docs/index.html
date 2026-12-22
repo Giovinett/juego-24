@@ -24,6 +24,7 @@
 <nav class="juegos" aria-label="Juego">
   <button type="button" data-action="game" data-arg="24" aria-pressed="true">24</button>
   <button type="button" data-action="game" data-arg="sdk" aria-pressed="false">Sudoku</button>
+  <button type="button" class="link manual-btn" data-action="manual">Manual</button>
 </nav>
 
 <div class="juego" id="juego">
@@ -101,6 +102,121 @@
   </div>
   <p class="nota" id="respaldo-msg" aria-live="polite"></p>
   <p class="nota" id="version"></p>
+</section>
+
+<section class="panel manual" id="manual" hidden aria-labelledby="manual-titulo">
+  <div class="panel-cab">
+    <h1 id="manual-titulo" tabindex="-1">Manual</h1>
+    <button type="button" class="link" data-action="close">Volver</button>
+  </div>
+  <nav class="manual-indice" aria-label="Secciones del manual">
+    <a href="#m-sdk">Sudoku</a>
+    <a href="#m-24">24</a>
+  </nav>
+
+  <article id="m-sdk">
+    <h2>Sudoku</h2>
+    <p>Cada técnica dice qué buscar, por qué funciona y qué se borra. Van de menor a mayor. Los niveles de la app llegan hasta coloreo, XYZ-Wing y pez espada; lo que sigue (cadenas, unicidad, conjuntos casi bloqueados) sirve para destrabar un Experto por otro camino o para puzzles más duros.</p>
+    <p>Hábito base: antes de buscar algo avanzado, anotá todos los candidatos. Después de cada eliminación difícil, volvé a buscar singles: casi siempre aparece uno.</p>
+
+    <h3>Lo básico</h3>
+    <ul>
+      <li><b>Single desnudo.</b> Una casilla con un solo candidato.</li>
+      <li><b>Single oculto.</b> En una fila, columna o caja, un número solo entra en una casilla.</li>
+      <li><b>Candidatos bloqueados.</b> Si dentro de una caja un número solo puede ir en una fila, se borra de esa fila fuera de la caja. Al revés también: si en una fila solo puede ir dentro de una caja, se borra del resto de la caja. Igual con columnas.</li>
+      <li><b>Pares y tríos desnudos.</b> Dos casillas de una misma fila, columna o caja que entre las dos tienen solo dos candidatos (tres casillas con tres, etc.). Esos números son de ellas: se borran del resto de esa fila, columna o caja.</li>
+      <li><b>Pares y tríos ocultos.</b> Dos números que en una fila, columna o caja solo entran en las mismas dos casillas. Esas casillas son de ellos: se les borran todos los demás candidatos.</li>
+    </ul>
+
+    <h3>Peces</h3>
+    <p><b>X-Wing.</b> Buscá un número que en dos filas aparezca exactamente en dos casillas, y que esas casillas caigan en las mismas dos columnas, formando un rectángulo. En cada fila el número va en una de las dos columnas, así que entre las dos filas ocupan las dos columnas. Se borra ese número del resto de esas dos columnas. Funciona igual cambiando filas por columnas.</p>
+    <p><b>Pez espada.</b> Lo mismo con tres filas: el número aparece dos o tres veces en cada una y, juntando las tres, todo cae en solo tres columnas. Se borra de esas tres columnas fuera de las tres filas. No hace falta que las nueve esquinas tengan candidato.</p>
+    <p><b>Medusa.</b> Cuatro filas y cuatro columnas. Es rara; si la buscás, hacelo después de haber descartado todo lo anterior.</p>
+    <p><b>Pez con aleta.</b> Un X-Wing casi perfecto donde una de las filas tiene uno o dos candidatos de más (la aleta), todos dentro de la caja de una de las esquinas. O el pez vale, o la aleta tiene el número. Solo se borra en las casillas que están en una columna del pez y también en la caja de la aleta.</p>
+
+    <h3>Patrones de un solo número</h3>
+    <p>Se arman con <b>pares conjugados</b>: una fila, columna o caja donde un número tiene exactamente dos lugares. Uno de los dos es el verdadero.</p>
+    <p><b>Rascacielos.</b> Dos filas, cada una con un par conjugado del mismo número. Un extremo de cada par está en la misma columna (la base); los otros dos (los techos) no. Si un techo es falso, su base es verdadera, la otra base es falsa y el otro techo es verdadero. Así que al menos un techo tiene el número: se borra de toda casilla que vea a los dos techos.</p>
+    <p><b>Cometa.</b> Un par conjugado en una fila y otro en una columna, con un extremo de cada uno dentro de la misma caja (en casillas distintas). Si el extremo de afuera de la fila es falso, el de la caja es verdadero, el otro de la caja es falso y el de afuera de la columna es verdadero: los dos de afuera no pueden ser falsos a la vez. Se borra el número de la casilla que ve a los dos: la que está en la columna del extremo de la fila y en la fila del extremo de la columna.</p>
+
+    <h3>Coloreo</h3>
+    <p><b>Coloreo simple.</b> Elegí un número y uní todos sus pares conjugados en una cadena, pintando las casillas de dos colores alternados. Todas las de un color son verdaderas y todas las del otro falsas; todavía no sabés cuál.</p>
+    <ul>
+      <li><b>Choque.</b> Si dos casillas del mismo color se ven, ese color es el falso: se borra el número de todas las casillas de ese color, y las del otro color se completan.</li>
+      <li><b>Trampa.</b> Una casilla sin pintar que ve a una de cada color no puede tener el número.</li>
+    </ul>
+    <p><b>Coloreo múltiple.</b> Dos cadenas distintas del mismo número, con colores A1/B1 y A2/B2. Si una casilla A1 ve a una A2, esos dos colores no pueden ser verdaderos a la vez, así que B1 o B2 lo es: se borra el número de las casillas que ven a una B1 y a una B2.</p>
+
+    <h3>Alas</h3>
+    <p><b>XY-Wing.</b> Un pivote con dos candidatos {X, Y} y dos pinzas que lo ven: una con {X, Z} y otra con {Y, Z}. Sea X o Y el pivote, una de las pinzas termina siendo Z. Se borra Z de toda casilla que vea a las dos pinzas.</p>
+    <p><b>XYZ-Wing.</b> Igual, pero el pivote tiene {X, Y, Z}. Ahora el propio pivote puede ser Z, así que se borra Z solo de las casillas que ven a las tres. Normalmente una pinza comparte caja con el pivote y la otra comparte su fila o columna: Z se borra de las casillas de esa caja que están en esa fila o columna.</p>
+    <p><b>W-Wing.</b> Dos casillas iguales {X, Y} que no se ven, y un par conjugado de X cuyos extremos ven, cada uno, a una de esas casillas. Si una casilla fuera X, el extremo que la ve sería falso, el otro extremo sería X y la otra casilla sería Y. Así que al menos una es Y: se borra Y de las casillas que ven a las dos.</p>
+
+    <h3>Cadenas</h3>
+    <p>Todo lo anterior son casos particulares de cadenas. Hay dos tipos de enlace:</p>
+    <ul>
+      <li><b>Fuerte:</b> si A es falso, B es verdadero. Un par conjugado, o una casilla con solo dos candidatos.</li>
+      <li><b>Débil:</b> si A es verdadero, B es falso. Dos casillas que se ven con el mismo candidato, o dos candidatos de la misma casilla.</li>
+    </ul>
+    <p>Una cadena alterna fuerte, débil, fuerte… y empieza y termina con fuerte. Entonces al menos uno de sus dos extremos es verdadero.</p>
+    <p><b>Cadena X.</b> Usa un solo número. Se borra ese número de las casillas que ven a los dos extremos. El rascacielos y la cometa son cadenas X cortas.</p>
+    <p><b>Cadena XY.</b> Casillas de dos candidatos, cada una ve a la siguiente. Empezá en una casilla {Z, A} y salí por A; cada casilla siguiente entra por el candidato que comparte con la anterior y sale por el otro. Si la última sale por Z, una de las dos puntas es Z: se borra Z de lo que vea a las dos. El XY-Wing es una cadena XY de tres casillas.</p>
+    <p><b>Pares remotos.</b> Una cadena de casillas todas con el mismo par {X, Y}, cada una viendo a la siguiente. Dos casillas separadas por un número impar de saltos tienen valores distintos, así que entre las dos son X e Y: una casilla que vea a ambas no puede ser ni X ni Y.</p>
+    <p><b>AIC (cadena de inferencias alternadas).</b> La versión general: mezcla números y casillas, alternando enlaces fuertes y débiles. Si las dos puntas son el mismo número en casillas distintas, se borra ese número de lo que vea a las dos. Si las dos puntas son dos candidatos de la misma casilla, esa casilla es uno de los dos: se le borra todo lo demás. Si la cadena se cierra en un lazo perfecto, en cada enlace débil del lazo exactamente uno de los dos extremos es verdadero: se borra ese número del resto de la fila, columna o caja que comparten (o, si el enlace está dentro de una casilla, los demás candidatos de esa casilla).</p>
+
+    <h3>Unicidad</h3>
+    <p>Valen porque cada puzzle de la app tiene una sola solución. No sirven en un sudoku que podría tener varias.</p>
+    <p><b>Rectángulo único, tipo 1.</b> Cuatro casillas en dos filas, dos columnas y exactamente dos cajas. Tres tienen solo {X, Y} y la cuarta tiene {X, Y} y algo más. Si la cuarta fuera X o Y, se podrían intercambiar X e Y en las cuatro y habría dos soluciones. Se borran X e Y de la cuarta.</p>
+    <p><b>Rectángulo único, tipo 2.</b> Dos casillas con {X, Y} y las otras dos con {X, Y, Z}, el mismo Z en ambas. Una de esas dos tiene que ser Z: se borra Z de lo que vea a las dos.</p>
+    <p><b>BUG + 1.</b> Si todas las casillas vacías tienen dos candidatos menos una que tiene tres, y cada candidato aparece exactamente dos veces en cada fila, columna y caja salvo uno, esa casilla de tres lleva el número que aparece tres veces en su fila, columna y caja.</p>
+
+    <h3>Conjuntos casi bloqueados</h3>
+    <p>Un <b>ALS</b> son N casillas de una misma fila, columna o caja que entre todas tienen N + 1 candidatos. Una casilla de dos candidatos es el ALS más chico.</p>
+    <p><b>ALS-XZ.</b> Dos ALS, A y B, que comparten dos candidatos X y Z. X es restringido: todas las X de A ven a todas las X de B, así que no pueden ser X los dos a la vez. Eso obliga a que Z esté en A o en B. Se borra Z de las casillas que ven a todas las Z de los dos conjuntos.</p>
+
+    <h3>Último recurso</h3>
+    <p><b>Cadenas forzadas.</b> Suponé un candidato y seguí sus consecuencias. Si llegás a una contradicción, era falso. Siempre funciona, pero es tantear: usala cuando ningún patrón aparece, y tratá de entender después qué patrón se te escapó.</p>
+
+    <h3>Orden de búsqueda</h3>
+    <ol>
+      <li>Singles hasta que no quede ninguno.</li>
+      <li>Notas completas.</li>
+      <li>Bloqueos, pares y tríos.</li>
+      <li>Número por número: peces, rascacielos, cometas, coloreo.</li>
+      <li>Casillas de dos candidatos: XY-Wing, W-Wing, cadenas XY.</li>
+      <li>Rectángulos únicos y BUG + 1.</li>
+      <li>ALS y cadenas generales.</li>
+    </ol>
+  </article>
+
+  <article id="m-24">
+    <h2>24</h2>
+    <p>Pensá desde el 24 hacia los números, no al revés: elegí cuál va a ser el último paso y preguntate si los otros números llegan a lo que falta.</p>
+
+    <h3>Factores</h3>
+    <p>24 = 1 × 24 = 2 × 12 = 3 × 8 = 4 × 6. Si tenés un 3, buscá armar 8 con los otros tres; si tenés un 4, buscá 6. Es lo primero que conviene probar.</p>
+
+    <h3>Sumas y restas cerca de 24</h3>
+    <p>25 − 1, 27 − 3, 28 − 4, 30 − 6, 32 − 8, 36 − 12, 20 + 4, 18 + 6, 16 + 8, 12 + 12. Muchos Difícil salen como producto menos producto: 12 × 7 − 12 × 5, 9 × 7 − 13 × 3.</p>
+
+    <h3>Divisiones que dan 24</h3>
+    <p>48 ÷ 2, 72 ÷ 3, 96 ÷ 4, 120 ÷ 5, 144 ÷ 6, 168 ÷ 7, 192 ÷ 8. Sirve para dividir un resultado: (13 × 11 + 1) ÷ 6 = 144 ÷ 6.</p>
+
+    <h3>Números que sobran</h3>
+    <p>Un 1 se neutraliza multiplicando. Dos números iguales dan 1 (x ÷ x) o 0 (x − x). Dos números seguidos dan 1 restándolos (a − b = 1), y ese 1 multiplica sin cambiar nada.</p>
+
+    <h3>Fracciones (Experto)</h3>
+    <p>Cuando no hay camino con enteros, la clave suele ser dividir por una fracción chica: 24 = n ÷ (1/k) cuando n ÷ 24 = 1/k. Las dos formas más comunes:</p>
+    <ul>
+      <li><b>a ÷ (b − c ÷ d).</b> 8 ÷ (3 − 8 ÷ 3) = 8 ÷ 1/3 = 24. 6 ÷ (1 − 3 ÷ 4) = 6 ÷ 1/4 = 24.</li>
+      <li><b>(a ± b ÷ c) × d.</b> (5 − 1 ÷ 5) × 5 = 24/5 × 5 = 24. 7 × (10 ÷ 7 + 2) = 10 + 14.</li>
+    </ul>
+    <p>Pista: si los cuatro números son «raros» (dos iguales, primos como 5, 7, 11, 13), sospechá de una fracción desde el principio.</p>
+
+    <h3>Si te trabás</h3>
+    <p>Probá cada número como último paso: 24 + n, 24 − n, 24 × n, 24 ÷ n. Para cada uno, preguntate si los otros tres llegan a ese valor. Son 4 números × 4 operaciones: 16 preguntas como máximo.</p>
+    <p>Para jugar con la pantalla apagada, memorizá los cuatro números como dos pares (por ejemplo «13 y 11, 1 y 6»): se retienen mejor que cuatro sueltos.</p>
+  </article>
 </section>
 
 <script src="data.js"></script>

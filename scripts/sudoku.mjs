@@ -1,18 +1,28 @@
 // Genera docs/sudoku-data.js: 80 puzzles por nivel, con solución única,
-// simetría de giro y clasificados por la técnica más difícil que exigen.
+// clasificados por la técnica más difícil que exigen y cuántas veces.
+// Fácil y Media con simetría de giro; Difícil y Experto sin simetría
+// (la simetría obliga a dejar más pistas).
 // Determinista (semilla fija). Uso: node scripts/sudoku.mjs [--check]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import '../docs/sudoku.js';
-import { grade } from './grade.mjs';
+import { grade, TECH } from './grade.mjs';
 
 const { solveCount, mulberry32, shuffle } = globalThis.SDK;
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'sudoku-data.js');
 const PER = 80;
 const FACIL_GIVENS = 36;          // Fácil: se agregan pistas hasta 36 para que se lea de un vistazo
 const NAMES = ['Fácil', 'Media', 'Difícil', 'Experto'];
+// Por nivel: simetría, máximo de pistas y mínimo de pasos que exigen una técnica de ese nivel.
+const RULES = [
+  { sym: true, maxGivens: 81, minSteps: 1 },
+  { sym: true, maxGivens: 29, minSteps: 2 },
+  { sym: false, maxGivens: 25, minSteps: 2 },
+  { sym: false, maxGivens: 25, minSteps: 2 },
+];
+const stepsAt = (g, t) => Object.entries(g.used).reduce((s, [k, c]) => s + (TECH[k] === t ? c : 0), 0);
 
 const rand = mulberry32(20261222);
 
@@ -28,11 +38,11 @@ function fullGrid() {
   return g.join('');
 }
 
-// Saca pares simétricos mientras la solución siga siendo única.
-function dig(sol) {
+// Saca números (de a pares simétricos si sym) mientras la solución siga siendo única.
+function dig(sol, sym) {
   const p = sol.split('');
-  for (const i of shuffle([...Array(41).keys()], rand)) {
-    const j = 80 - i, a = p[i], b = p[j];
+  for (const i of shuffle([...Array(sym ? 41 : 81).keys()], rand)) {
+    const j = sym ? 80 - i : i, a = p[i], b = p[j];
     p[i] = '0'; p[j] = '0';
     if (solveCount(p.join(''), 2) !== 1) { p[i] = a; p[j] = b; }
   }
@@ -52,13 +62,17 @@ const bank = [[], [], [], []], seen = new Set();
 const hist = [0, 0, 0, 0, 0];
 let made = 0;
 const t0 = Date.now();
+let round = 0;
 while (bank.some((b) => b.length < PER)) {
+  const sym = round++ % 2 === 0;               // alterna con y sin simetría
   const sol = fullGrid();
-  let p = dig(sol);
+  let p = dig(sol, sym);
   made++;
   const g = grade(p, sol);
   hist[g.tier]++;
   if (!g.solved || bank[g.tier].length >= PER) continue;
+  const r = RULES[g.tier];
+  if (r.sym !== sym || stepsAt(g, g.tier) < r.minSteps || p.replace(/0/g, '').length > r.maxGivens) continue;
   if (g.tier === 0) p = addGivens(p, sol, FACIL_GIVENS);
   if (seen.has(p)) continue;
   seen.add(p);

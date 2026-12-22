@@ -1,6 +1,6 @@
 # 24 y Sudoku
 
-Aplicación web instalable (PWA) para iPhone con dos juegos: el 24 (cuatro números del 1 al 13, combinarlos con + − × ÷ para llegar a 24) y sudoku. Se cambia de juego arriba a la izquierda; abre en el último que usaste.
+Aplicación web instalable (PWA) para iPhone con dos juegos: el 24 (cuatro números del 1 al 13, combinarlos con + − × ÷ para llegar a 24) y sudoku. Se cambia de juego arriba a la izquierda; abre en el último que usaste. Arriba a la derecha, **Manual**: técnicas de sudoku de básicas a muy avanzadas (peces, coloreo, alas, cadenas, unicidad, ALS) y estrategias para el 24.
 
 - 1362 combinaciones con solución, calculadas de antemano con aritmética exacta y clasificadas en Fácil (245), Media (777), Difícil (281) y Experto (59).
 - Pensado para mirar los números un segundo, apagar la pantalla y resolver de memoria: la combinación queda guardada aunque se cierre la app.
@@ -9,12 +9,12 @@ Aplicación web instalable (PWA) para iPhone con dos juegos: el 24 (cuatro núme
 
 ### Sudoku
 
-- 320 puzzles (80 por nivel) con solución única y simetría de giro, generados y clasificados en la PC. En el teléfono cada uno se muestra con otra cara (dígitos, filas, columnas y bandas permutadas, a veces traspuesto), así que no se reconocen y la dificultad es exactamente la misma.
-- Nivel = la técnica más difícil que hace falta, aplicando siempre la más fácil disponible:
-  - **Fácil**: solo singles, con 36 pistas o más (no hace falta anotar).
-  - **Media**: candidatos bloqueados, pares desnudos u ocultos.
-  - **Difícil**: tríos y cuartetos, X-Wing, XY-Wing.
-  - **Experto**: pez espada, XYZ-Wing, coloreo simple, medusa. Los que necesitan cadenas largas o adivinar quedan afuera.
+- 320 puzzles (80 por nivel) con solución única, generados y clasificados en la PC. En el teléfono cada uno se muestra con otra cara (dígitos, filas, columnas y bandas permutadas, a veces traspuesto), así que no se reconocen y la dificultad es exactamente la misma.
+- Nivel = la técnica más difícil que hace falta (aplicando siempre la más fácil disponible) y cuántas veces:
+  - **Fácil**: solo singles, con 36 pistas o más (no hace falta anotar). Simetría de giro.
+  - **Media**: candidatos bloqueados, pares desnudos u ocultos, al menos dos veces; 29 pistas o menos. Simetría de giro.
+  - **Difícil**: tríos y cuartetos, X-Wing, XY-Wing, al menos dos veces; 25 pistas o menos, sin simetría.
+  - **Experto**: pez espada, XYZ-Wing, coloreo simple, medusa, al menos dos veces; 25 pistas o menos, sin simetría. Los que necesitan cadenas largas o adivinar quedan afuera.
 - Notas (con borrado automático en las vecinas al colocar), deshacer, Revisar (marca los números que no coinciden con la solución) y repetidos en rojo.
 - El tiempo corre solo con el sudoku a la vista; si pasan más de 10 minutos sin tocar nada, cuenta 10.
 

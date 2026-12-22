@@ -77,6 +77,7 @@ button:focus-visible { outline: 2px solid var(--cielo); outline-offset: 2px; }
   font-size: 22px;
 }
 .juegos button[aria-pressed="true"] { color: var(--cifra); font-weight: 700; }
+.juegos .manual-btn { margin-left: auto; font-size: 16px; color: var(--cielo); }
 
 body[data-game="24"] .sudoku,
 body[data-game="sdk"] .juego { display: none; }
@@ -347,6 +348,24 @@ textarea {
   margin-top: 10px;
 }
 .panel-botones button { min-height: 52px; font-weight: 600; }
+
+/* ---------- manual ---------- */
+.manual article { max-width: 68ch; }
+.manual-indice { display: flex; gap: 8px; margin-top: 4px; }
+.manual-indice a {
+  color: var(--cielo);
+  font-size: 16px;
+  padding: 10px 10px 10px 0;
+  text-decoration: none;
+}
+.manual h2 { font-size: 24px; margin-top: 24px; }
+.manual h3 { font-size: 18px; color: var(--cifra); margin: 26px 0 6px; }
+.manual p, .manual li { color: var(--nube); font-size: 17px; line-height: 1.5; }
+.manual p + p { margin-top: 10px; }
+.manual ul, .manual ol { padding-left: 1.2em; margin-top: 8px; }
+.manual li + li { margin-top: 8px; }
+.manual ul + p, .manual ol + p { margin-top: 12px; }
+.manual b { color: var(--cifra); font-weight: 600; }
 
 /* Horizontal: los cuatro números en una fila. */
 @media (orientation: landscape) {

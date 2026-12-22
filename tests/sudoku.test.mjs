@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { SDK, SDK_DATA } from './helpers/load.mjs';
 import { countSolutions, validFull } from './helpers/sudoku-ref.mjs';
-import { grade } from '../scripts/grade.mjs';
+import { grade, TECH } from '../scripts/grade.mjs';
 
 const bank = SDK_DATA.t.map((s) => s.match(/.{81}/g));
 const givens = (p) => p.replace(/0/g, '').length;
@@ -28,17 +28,26 @@ test('cada puzzle tiene una sola solución (resolvedor de referencia) y la app l
   }
 });
 
-test('el nivel coincide con la técnica más difícil que exige', () => {
+const MAX_GIVENS = [81, 29, 25, 25], MIN_STEPS = [1, 2, 2, 2];
+const symmetric = (p) => [...p].every((c, i) => (c === '0') === (p[80 - i] === '0'));
+
+test('el nivel coincide con la técnica más difícil, y la exige al menos dos veces (salvo Fácil)', () => {
   bank.forEach((list, t) => list.forEach((p) => {
     const g = grade(p, SDK.solve(p));
     assert.ok(g.solved, p);
     assert.equal(g.tier, t, `${p} es nivel ${g.tier}, no ${t}`);
+    const steps = Object.entries(g.used).reduce((s, [k, c]) => s + (TECH[k] === t ? c : 0), 0);
+    assert.ok(steps >= MIN_STEPS[t], `${p}: ${steps} pasos de nivel ${t}`);
   }));
 });
 
-test('Fácil trae al menos 36 pistas; todos tienen simetría de giro', () => {
+test('pistas por nivel: Fácil ≥ 36, Media ≤ 29, Difícil y Experto ≤ 25', () => {
   for (const p of bank[0]) assert.ok(givens(p) >= 36, p);
-  for (const list of bank) for (const p of list) for (let i = 0; i < 81; i++) assert.equal(p[i] === '0', p[80 - i] === '0', p);
+  bank.forEach((list, t) => list.forEach((p) => assert.ok(givens(p) <= MAX_GIVENS[t], `${p}: ${givens(p)} pistas`)));
+});
+
+test('Fácil y Media con simetría de giro; Difícil y Experto sin ella', () => {
+  bank.forEach((list, t) => list.forEach((p) => assert.equal(symmetric(p), t < 2, p)));
 });
 
 test('el generador es determinista: docs/sudoku-data.js está al día', () => {
@@ -54,7 +63,7 @@ test('transformar cambia la cara pero no la unicidad, las pistas ni el nivel', (
     const r = countSolutions(q);
     assert.equal(r.n, 1);
     assert.equal(grade(q, r.first).tier, t);
-    for (let i = 0; i < 81; i++) assert.equal(q[i] === '0', q[80 - i] === '0', 'conserva la simetría de giro');
+    assert.equal(symmetric(q), symmetric(p), 'la transformación no crea ni rompe la simetría');
   }));
 });
 

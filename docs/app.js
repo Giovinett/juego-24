@@ -37,7 +37,7 @@
     panel: $('panel'), app: $('app'), cuerpo: $('panel-cuerpo'),
     games: document.querySelectorAll('.juegos button'),
     respaldo: $('respaldo'), msg: $('respaldo-msg'), version: $('version'),
-    titulo: $('panel-titulo')
+    titulo: $('panel-titulo'), manual: $('manual'), manualTitulo: $('manual-titulo')
   };
 
   function setGame(g) {
@@ -134,10 +134,19 @@
       renderStats(); el.panel.hidden = false; el.app.hidden = true;
       el.titulo.focus(); return;
     }
+    if (action === 'manual') {
+      SUI.setActive(false);
+      el.manual.hidden = false; el.app.hidden = true;
+      document.getElementById(game === 'sdk' ? 'm-sdk' : 'm-24').scrollIntoView();
+      el.manualTitulo.focus({ preventScroll: true }); return;
+    }
     if (action === 'close') {
-      el.panel.hidden = true; el.app.hidden = false; el.msg.textContent = '';
+      var deManual = !el.manual.hidden;
+      el.panel.hidden = true; el.manual.hidden = true; el.app.hidden = false; el.msg.textContent = '';
       SUI.setActive(game === 'sdk' && document.visibilityState !== 'hidden');
-      document.querySelector((game === 'sdk' ? '.sudoku' : '.juego') + ' [data-action="stats"]').focus(); return;
+      (deManual ? document.querySelector('.manual-btn')
+        : document.querySelector((game === 'sdk' ? '.sudoku' : '.juego') + ' [data-action="stats"]')).focus();
+      return;
     }
     if (action === 'export') {
       el.respaldo.value = JSON.stringify({ j24: 1, hist: hist, sdk: SUI.hist() });
@@ -177,8 +186,8 @@
   // detiene o arranca el reloj del sudoku y actualiza "Hoy" si pasó la medianoche.
   document.addEventListener('visibilitychange', function () {
     var vis = document.visibilityState === 'visible';
-    SUI.setActive(vis && game === 'sdk' && el.panel.hidden);
-    if (vis && el.panel.hidden) { render(); SUI.render(); }
+    SUI.setActive(vis && game === 'sdk' && !el.app.hidden);
+    if (vis && !el.app.hidden) { render(); SUI.render(); }
   });
   // iOS solo muestra :active si hay un listener de toque; vacío y pasivo, no hace nada más.
   document.addEventListener('touchstart', function () {}, { passive: true });
