@@ -4,6 +4,7 @@ Aplicación web instalable (PWA) para iPhone con dos juegos: el 24 (cuatro núme
 
 - 1362 combinaciones con solución, calculadas de antemano con aritmética exacta y clasificadas en Fácil (245), Media (777), Difícil (281) y Experto (59).
 - Pensado para mirar los números un segundo, apagar la pantalla y resolver de memoria: la combinación queda guardada aunque se cierre la app.
+- Calculadora opcional para no equivocarse en las cuentas: tocás un número, una operación y otro número, y el resultado (fracción exacta, con la cuenta de la que salió) queda en lugar del segundo. Atrás y Empezar de nuevo; al quedar un solo número avisa si da 24. Los pasos se guardan con la combinación. «Resuelta» sigue siendo a mano, para quien la resuelve de memoria.
 - Sin conexión, sin cuentas, sin anuncios, sin recolectar datos. Las estadísticas quedan solo en el teléfono.
 - Cuidado de batería: fondo negro puro (OLED), sin animaciones ni temporizadores; con la app quieta no corre nada.
 

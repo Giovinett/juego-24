@@ -49,6 +49,49 @@
 
   function toInfix(rpn) { return treeToInfix(rpnToTree(rpn), false); }
 
+  /* ---------- calculadora (fracciones exactas) ---------- */
+
+  function gcd(a, b) { while (b) { var r = a % b; a = b; b = r; } return a; }
+  function frac(n, d) {
+    if (d < 0) { n = -n; d = -d; }
+    var g = gcd(Math.abs(n), d) || 1;
+    return { n: n / g, d: d / g };
+  }
+  function apply(a, op, b) {
+    if (op === '+') return frac(a.n * b.d + b.n * a.d, a.d * b.d);
+    if (op === '-') return frac(a.n * b.d - b.n * a.d, a.d * b.d);
+    if (op === '*') return frac(a.n * b.n, a.d * b.d);
+    if (b.n === 0) return null;                 // dividir por cero
+    return frac(a.n * b.d, a.d * b.n);
+  }
+
+  /* Cartas a la vista: 4 lugares, null = ya usada. Cada paso [i, op, j] junta
+     la carta i con la j y deja el resultado en el lugar j. Devuelve null si
+     algún paso no es válido. */
+  function calcCards(ord, steps) {
+    var cards = [];
+    for (var k = 0; k < 4; k++) cards.push({ n: ord[k], d: 1, t: { v: ord[k] } });
+    if (steps === undefined) return cards;
+    if (!Array.isArray(steps) || steps.length > 3) return null;
+    for (var s = 0; s < steps.length; s++) {
+      var st = steps[s];
+      if (!Array.isArray(st) || st.length !== 3) return null;
+      var i = st[0], op = st[1], j = st[2];
+      if (!isInt(i) || !isInt(j) || i === j || i < 0 || j < 0 || i > 3 || j > 3 ||
+          !cards[i] || !cards[j] || typeof op !== 'string' || !PREC[op]) return null;
+      var r = apply(cards[i], op, cards[j]);
+      if (!r) return null;
+      r.t = { op: op, l: cards[i].t, r: cards[j].t };
+      cards[j] = r; cards[i] = null;
+    }
+    return cards;
+  }
+
+  function fracText(c) {
+    var s = (c.n < 0 ? '\u2212' : '') + Math.abs(c.n);
+    return c.d === 1 ? s : s + '/' + c.d;
+  }
+
   /* ---------- azar reproducible ---------- */
 
   function mulberry32(a) {
@@ -105,6 +148,7 @@
     if (!isInt(c.shownAt)) c.shownAt = 0;
     c.revealed = c.revealed === true;
     if (!isInt(c.revealedAt)) c.revealedAt = 0;
+    if (!calcCards(c.ord, c.calc)) c.calc = [];
     return c;
   }
   function validDeck(d) {
@@ -168,7 +212,7 @@
       var k = Math.floor(rand() * (i + 1)), tmp = nums[i];
       nums[i] = nums[k]; nums[k] = tmp;
     }
-    state.cur[t] = { rec: rec, ord: nums, shownAt: now, revealed: false, revealedAt: 0, alt: 0 };
+    state.cur[t] = { rec: rec, ord: nums, shownAt: now, revealed: false, revealedAt: 0, alt: 0, calc: [] };
     return state.cur[t];
   }
 
@@ -180,10 +224,26 @@
   function copy(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
 
   /* Acciones: reveal | solved | had | missed | alt | tier | undo
+     | calc ([i, op, j]) | calcBack | calcReset
      Devuelve true si cambió algo. ctx = { data, now, rand, cache } */
   function act(state, hist, action, arg, ctx) {
     var t = state.tier, cur = state.cur[t];
     switch (action) {
+      case 'calc': {
+        if (!cur || cur.revealed) return false;
+        var next = (cur.calc || []).concat([arg]);
+        if (!calcCards(cur.ord, next)) return false;
+        cur.calc = next;
+        return true;
+      }
+      case 'calcBack':
+        if (!cur || cur.revealed || !cur.calc || !cur.calc.length) return false;
+        cur.calc = cur.calc.slice(0, -1);
+        return true;
+      case 'calcReset':
+        if (!cur || cur.revealed || !cur.calc || !cur.calc.length) return false;
+        cur.calc = [];
+        return true;
       case 'tier':
         if (!(arg >= 0 && arg < TIERS) || arg === state.tier) return false;
         state.tier = arg; state.last = null;
@@ -253,6 +313,7 @@
     parseRecord: parseRecord, rpnToTree: rpnToTree, treeToRpn: treeToRpn,
     treeToInfix: treeToInfix, toInfix: toInfix,
     mulberry32: mulberry32, permutation: permutation,
+    calcCards: calcCards, fracText: fracText,
     dayKey: dayKey, defaults: defaults, loadState: loadState, loadHist: loadHist,
     draw: draw, act: act, sumDays: sumDays, validCur: validCur
   };

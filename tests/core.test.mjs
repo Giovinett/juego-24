@@ -125,3 +125,45 @@ test('tocar el nivel que ya está elegido no hace nada (ni borra Deshacer)', () 
   assert.equal(J.act(s, h, 'tier', s.tier, ctxAt(1001)), false);
   assert.ok(s.last);
 });
+
+test('calculadora: fracciones exactas, pasos atrás y reinicio', () => {
+  const s = fresh(), h = {}, cur = s.cur[s.tier];
+  cur.ord = [3, 3, 8, 8];
+  const c = ctxAt(1000);
+  assert.ok(J.act(s, h, 'calc', [2, '/', 0], c));        // 8 ÷ 3 → lugar 0
+  assert.ok(J.act(s, h, 'calc', [1, '-', 0], c));        // 3 − 8/3 = 1/3
+  assert.equal(J.fracText(J.calcCards(cur.ord, cur.calc)[0]), '1/3');
+  assert.ok(J.act(s, h, 'calc', [3, '/', 0], c));        // 8 ÷ 1/3 = 24
+  const cards = J.calcCards(cur.ord, cur.calc);
+  assert.deepEqual(cards.filter(Boolean).map((k) => [k.n, k.d]), [[24, 1]]);
+  assert.equal(J.treeToInfix(cards[0].t, true), '8/(3-8/3)');
+  assert.equal(J.act(s, h, 'calc', [0, '+', 0], c), false, 'no hay cuarto paso');
+  assert.ok(J.act(s, h, 'calcBack', undefined, c));
+  assert.equal(cur.calc.length, 2);
+  assert.ok(J.act(s, h, 'calcReset', undefined, c));
+  assert.deepEqual(cur.calc, []);
+  assert.equal(J.act(s, h, 'calcBack', undefined, c), false);
+});
+
+test('calculadora: rechaza dividir por 0, cartas usadas y pasos con la solución a la vista', () => {
+  const s = fresh(), h = {}, cur = s.cur[s.tier], c = ctxAt(1000);
+  cur.ord = [4, 4, 6, 1];
+  assert.ok(J.act(s, h, 'calc', [0, '-', 1], c));        // 4 − 4 = 0 en el lugar 1
+  assert.equal(J.act(s, h, 'calc', [2, '/', 1], c), false, 'dividir por 0');
+  assert.equal(J.act(s, h, 'calc', [0, '+', 2], c), false, 'la carta 0 ya se usó');
+  assert.equal(J.fracText(J.calcCards([1, 2, 3, 4], [[0, '-', 1]])[1]), '\u22121');
+  J.act(s, h, 'reveal', undefined, c);
+  assert.equal(J.act(s, h, 'calc', [2, '+', 3], c), false);
+});
+
+test('una cuenta guardada rota se descarta sin perder la combinación', () => {
+  const s = fresh(), t = s.tier, rec = s.cur[t].rec;
+  for (const bad of [[[0, '/', 0]], [[0, '^', 1]], 'x', [[0, '+', 1], [0, '+', 2]], [[1, '-', 1]]]) {
+    s.cur[t].calc = bad;
+    const back = J.loadState(JSON.stringify(s), DATA.v);
+    assert.equal(back.cur[t].rec, rec);
+    assert.deepEqual(back.cur[t].calc, []);
+  }
+  s.cur[t].calc = [[0, '+', 1]];
+  assert.deepEqual(J.loadState(JSON.stringify(s), DATA.v).cur[t].calc, [[0, '+', 1]]);
+});

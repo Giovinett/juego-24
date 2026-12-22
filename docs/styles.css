@@ -86,7 +86,7 @@ body[data-game="sdk"] .juego { display: none; }
 .juego {
   min-height: 0;
   display: grid;
-  grid-template-rows: auto auto 1fr auto auto auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto;
 }
 
 .niveles {
@@ -134,9 +134,59 @@ body[data-game="sdk"] .juego { display: none; }
   user-select: none;
   -webkit-user-select: none;
 }
+/* Cada número es una carta que se toca; el resultado de una cuenta muestra
+   debajo de dónde salió. Los lugares no se corren al juntar dos. */
+.carta {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background: transparent;
+  border-radius: 20px;
+  font-weight: inherit;
+  line-height: 1;
+}
+.carta[hidden] { display: grid; visibility: hidden; }
+.carta[aria-pressed="true"] { background: var(--elegida); }
+.carta:disabled { cursor: default; }
+.carta:disabled:active { background: transparent; }
+.carta b { font-weight: inherit; }
+.carta[data-len="m"] b { font-size: 0.62em; }
+.carta[data-len="l"] b { font-size: 0.42em; }
+.carta small {
+  font-size: max(14px, 0.13em);
+  font-weight: 500;
+  color: var(--tenue);
+  letter-spacing: 0;
+  margin-top: 0.3em;
+}
+.carta small:empty { display: none; }
+body[data-calc="ok"] .carta b { color: var(--cielo); }
+body[data-calc="mal"] .carta b { color: var(--error); }
+
+.ops {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.ops button {
+  min-height: 52px;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--cifra);
+}
+.ops button[aria-pressed="true"] { background: var(--cielo); color: var(--tinta); }
+body[data-state="shown"] .ops { visibility: hidden; }
+
+.pasos { display: flex; justify-content: center; gap: 12px; }
+.pasos[hidden] { display: flex; visibility: hidden; }
+body[data-state="shown"] .pasos { display: none; }
 
 .solucion {
-  min-height: 6.2em;
+  min-height: 5.6em;
   display: grid;
   align-content: center;
   justify-items: center;
@@ -156,7 +206,7 @@ body[data-game="sdk"] .juego { display: none; }
   padding: 0 14px;
   font-size: 16px;
 }
-body[data-state="play"] .otra,
+body[data-state="play"] .otra { display: none; }
 .otra:empty { visibility: hidden; }
 
 .acciones {
@@ -379,15 +429,30 @@ textarea {
 .manual ul + p, .manual ol + p { margin-top: 12px; }
 .manual b { color: var(--cifra); font-weight: 600; }
 
-/* Horizontal: los cuatro números en una fila. */
+/* Horizontal: números a la izquierda, controles a la derecha. */
 @media (orientation: landscape) {
-  .cifras {
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: auto;
-    font-size: min(15vw, 30dvh);
+  .juego {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    column-gap: 20px;
   }
-  .solucion { min-height: 3.2em; }
+  .juego > * { grid-column: 2; }
+  .juego > .cifras {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    grid-template-rows: 1fr 1fr;
+    align-content: stretch;
+    font-size: min(13vw, 26dvh);
+  }
+  .juego .niveles { grid-row: 1; }
+  .juego .nivel-desc { grid-row: 2; }
+  .ops { grid-row: 3; }
+  .solucion { grid-row: 4; min-height: 0; gap: 0; }
+  #sol { font-size: 22px; }
+  .acciones { grid-row: 5; }
+  .juego .pie { grid-row: 6; }
   .acciones button { min-height: 52px; }
+  .ops button { min-height: 44px; }
 
   /* Sudoku: tablero a la izquierda, controles a la derecha. */
   .sudoku {

@@ -37,12 +37,26 @@
   <p class="nivel-desc" id="desc"></p>
 
   <main class="cifras" id="cifras" aria-label="Números">
-    <span></span><span></span><span></span><span></span>
+    <button type="button" class="carta" data-action="c-card" data-arg="0"><b></b><small></small></button>
+    <button type="button" class="carta" data-action="c-card" data-arg="1"><b></b><small></small></button>
+    <button type="button" class="carta" data-action="c-card" data-arg="2"><b></b><small></small></button>
+    <button type="button" class="carta" data-action="c-card" data-arg="3"><b></b><small></small></button>
   </main>
+
+  <div class="ops" id="ops">
+    <button type="button" data-action="c-op" data-arg="+" aria-label="más" aria-pressed="false">+</button>
+    <button type="button" data-action="c-op" data-arg="-" aria-label="menos" aria-pressed="false">−</button>
+    <button type="button" data-action="c-op" data-arg="*" aria-label="por" aria-pressed="false">×</button>
+    <button type="button" data-action="c-op" data-arg="/" aria-label="dividido" aria-pressed="false">÷</button>
+  </div>
 
   <div class="solucion" aria-live="polite">
     <p id="sol"></p>
     <button type="button" class="otra" id="otra" data-action="alt"></button>
+    <div class="pasos" id="pasos">
+      <button type="button" class="link" data-action="c-back">Atrás</button>
+      <button type="button" class="link" data-action="c-reset">Empezar de nuevo</button>
+    </div>
   </div>
 
   <div class="acciones acciones-play">

@@ -1,6 +1,6 @@
 /* Service worker: todo desde la caché, la red solo como respaldo.
    VERSION la sella scripts/build.mjs con el hash del contenido. */
-const VERSION = '9cf3abe245';
+const VERSION = 'b8c4b86427';
 const CACHE = 'j24-' + VERSION;
 const FILES = ['./', 'index.html', 'styles.css', 'core.js', 'app.js', 'data.js',
   'sudoku.js', 'sudoku-ui.js', 'sudoku-data.js',
