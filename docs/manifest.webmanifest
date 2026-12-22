@@ -1,7 +1,7 @@
 {
-  "name": "24",
+  "name": "24 y Sudoku",
   "short_name": "24",
-  "description": "Juntá los cuatro números para llegar a 24.",
+  "description": "Juego del 24 y sudoku, sin conexión.",
   "lang": "es",
   "id": "./",
   "start_url": "./",

@@ -1,11 +1,22 @@
-# 24
+# 24 y Sudoku
 
-Juego del 24 como aplicación web instalable (PWA) para iPhone: cuatro números del 1 al 13, combinarlos con + − × ÷ para llegar a 24.
+Aplicación web instalable (PWA) para iPhone con dos juegos: el 24 (cuatro números del 1 al 13, combinarlos con + − × ÷ para llegar a 24) y sudoku. Se cambia de juego arriba a la izquierda; abre en el último que usaste.
 
 - 1362 combinaciones con solución, calculadas de antemano con aritmética exacta y clasificadas en Fácil (245), Media (777), Difícil (281) y Experto (59).
 - Pensado para mirar los números un segundo, apagar la pantalla y resolver de memoria: la combinación queda guardada aunque se cierre la app.
 - Sin conexión, sin cuentas, sin anuncios, sin recolectar datos. Las estadísticas quedan solo en el teléfono.
 - Cuidado de batería: fondo negro puro (OLED), sin animaciones ni temporizadores; con la app quieta no corre nada.
+
+### Sudoku
+
+- 320 puzzles (80 por nivel) con solución única y simetría de giro, generados y clasificados en la PC. En el teléfono cada uno se muestra con otra cara (dígitos, filas, columnas y bandas permutadas, a veces traspuesto), así que no se reconocen y la dificultad es exactamente la misma.
+- Nivel = la técnica más difícil que hace falta, aplicando siempre la más fácil disponible:
+  - **Fácil**: solo singles, con 36 pistas o más (no hace falta anotar).
+  - **Media**: candidatos bloqueados, pares desnudos u ocultos.
+  - **Difícil**: tríos y cuartetos, X-Wing, XY-Wing.
+  - **Experto**: pez espada, XYZ-Wing, coloreo simple, medusa. Los que necesitan cadenas largas o adivinar quedan afuera.
+- Notas (con borrado automático en las vecinas al colocar), deshacer, Revisar (marca los números que no coinciden con la solución) y repetidos en rojo.
+- El tiempo corre solo con el sudoku a la vista; si pasan más de 10 minutos sin tocar nada, cuenta 10.
 
 ## Instalar en el iPhone
 
@@ -24,7 +35,8 @@ En el iPhone, cerrar la app (deslizar hacia arriba) y abrirla dos veces: la prim
 ```sh
 npm run icons   # PNG del ícono desde assets/icon.svg (rsvg-convert)
 npm run build   # genera docs/data.js y sella la versión en docs/sw.js
-npm test        # verifica cada solución, el peso y las reglas de batería
+npm run sudoku  # genera docs/sudoku-data.js (determinista, ~2 s); después correr npm run build
+npm test        # verifica cada solución, cada sudoku, el peso y las reglas de batería
 ```
 
 Sin dependencias: solo Node. GitHub Pages sirve la carpeta `docs/` tal cual.

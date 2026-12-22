@@ -8,7 +8,7 @@ import { DOCS } from './helpers/load.mjs';
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 test('el JS no usa temporizadores, animaciones ni sensores', () => {
-  for (const f of ['core.js', 'app.js']) {
+  for (const f of ['core.js', 'app.js', 'sudoku.js', 'sudoku-ui.js']) {
     const s = strip(readFileSync(join(DOCS, f), 'utf8'));
     assert.doesNotMatch(s, /setInterval|setTimeout|requestAnimationFrame|requestIdleCallback|wakeLock|touchmove|pointermove|deviceorientation|devicemotion|scroll\b|fetch\(|XMLHttpRequest|WebSocket|vibrate|geolocation/, f);
   }
@@ -16,9 +16,9 @@ test('el JS no usa temporizadores, animaciones ni sensores', () => {
   const app = strip(readFileSync(join(DOCS, 'app.js'), 'utf8'));
   assert.match(app, /addEventListener\('touchstart', function \(\) \{\}, \{ passive: true \}\)/);
   assert.equal((app.match(/addEventListener\(/g) || []).length, 3, 'solo clic, toque vacío y volver a la app');
-  for (const f of ['core.js']) {
+  for (const f of ['core.js', 'sudoku.js', 'sudoku-ui.js']) {
     const s = strip(readFileSync(join(DOCS, f), 'utf8'));
-    assert.doesNotMatch(s, /addEventListener/, f);
+    assert.doesNotMatch(s, /addEventListener|\.on[a-z]+\s*=/, f);
   }
 });
 

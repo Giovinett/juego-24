@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'">
-<title>24</title>
-<meta name="description" content="Juntá los cuatro números para llegar a 24.">
+<title>24 y Sudoku</title>
+<meta name="description" content="Juego del 24 y sudoku, sin conexión.">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
@@ -18,7 +18,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body data-state="play">
+<body data-state="play" data-game="24">
+
+<div class="app" id="app">
+<nav class="juegos" aria-label="Juego">
+  <button type="button" data-action="game" data-arg="24" aria-pressed="true">24</button>
+  <button type="button" data-action="game" data-arg="sdk" aria-pressed="false">Sudoku</button>
+</nav>
 
 <div class="juego" id="juego">
   <nav class="niveles" aria-label="Nivel">
@@ -54,6 +60,32 @@
   </footer>
 </div>
 
+<div class="sudoku" id="sudoku">
+  <nav class="niveles" aria-label="Nivel del sudoku">
+    <button type="button" data-action="k-tier" data-arg="0" aria-pressed="false">Fácil</button>
+    <button type="button" data-action="k-tier" data-arg="1" aria-pressed="true">Media</button>
+    <button type="button" data-action="k-tier" data-arg="2" aria-pressed="false">Difícil</button>
+    <button type="button" data-action="k-tier" data-arg="3" aria-pressed="false">Experto</button>
+  </nav>
+  <p class="nivel-desc" id="k-msg" aria-live="polite"></p>
+  <main class="zona"><div class="tablero" id="tablero" role="group" aria-label="Tablero"></div></main>
+  <div class="herramientas">
+    <button type="button" id="k-notas" data-action="k-notes" aria-pressed="false">Notas</button>
+    <button type="button" data-action="k-erase">Borrar</button>
+    <button type="button" id="k-undo" data-action="k-undo">Deshacer</button>
+    <button type="button" data-action="k-check">Revisar</button>
+  </div>
+  <div class="teclado" id="teclado" aria-label="Números">
+    <button type="button" data-action="k-num" data-arg="1">1</button><button type="button" data-action="k-num" data-arg="2">2</button><button type="button" data-action="k-num" data-arg="3">3</button><button type="button" data-action="k-num" data-arg="4">4</button><button type="button" data-action="k-num" data-arg="5">5</button><button type="button" data-action="k-num" data-arg="6">6</button><button type="button" data-action="k-num" data-arg="7">7</button><button type="button" data-action="k-num" data-arg="8">8</button><button type="button" data-action="k-num" data-arg="9">9</button>
+  </div>
+  <footer class="pie">
+    <p id="k-hoy"></p>
+    <button type="button" class="link" id="k-nueva" data-action="k-new">Nueva</button>
+    <button type="button" class="link" data-action="stats">Estadísticas</button>
+  </footer>
+</div>
+</div>
+
 <section class="panel" id="panel" hidden aria-labelledby="panel-titulo">
   <div class="panel-cab">
     <h1 id="panel-titulo" tabindex="-1">Estadísticas</h1>
@@ -73,6 +105,9 @@
 
 <script src="data.js"></script>
 <script src="core.js"></script>
+<script src="sudoku-data.js"></script>
+<script src="sudoku.js"></script>
+<script src="sudoku-ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

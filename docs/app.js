@@ -2,8 +2,8 @@
    sin temporizadores, sin animaciones, un solo listener de clic. */
 (function () {
   'use strict';
-  var J = globalThis.J24, DATA = globalThis.J24_DATA;
-  var KS = 'j24s', KH = 'j24h';
+  var J = globalThis.J24, DATA = globalThis.J24_DATA, SUI = globalThis.SUI;
+  var KS = 'j24s', KH = 'j24h', KG = 'j24g';
   var NAMES = ['Fácil', 'Media', 'Difícil', 'Experto'];
   var DESC = [
     'Tres o más formas simples',
@@ -25,17 +25,28 @@
     state = J.defaults(DATA.v);
     J.draw(state, DATA, state.tier, Date.now(), Math.random, cache);
   }
+  SUI.init({ read: read, write: write });
+  var game = read(KG) === 'sdk' ? 'sdk' : '24';
   function ctx() { return { data: DATA, now: Date.now(), rand: Math.random, cache: cache }; }
 
   var $ = function (id) { return document.getElementById(id); };
   var el = {
     body: document.body, cifras: $('cifras'), spans: $('cifras').children,
     desc: $('desc'), sol: $('sol'), otra: $('otra'), hoy: $('hoy'), deshacer: $('deshacer'),
-    tiers: document.querySelectorAll('.niveles button'),
-    panel: $('panel'), juego: $('juego'), cuerpo: $('panel-cuerpo'),
+    tiers: document.querySelectorAll('.juego .niveles button'),
+    panel: $('panel'), app: $('app'), cuerpo: $('panel-cuerpo'),
+    games: document.querySelectorAll('.juegos button'),
     respaldo: $('respaldo'), msg: $('respaldo-msg'), version: $('version'),
-    titulo: $('panel-titulo'), statsBtn: document.querySelector('.pie [data-action="stats"]')
+    titulo: $('panel-titulo')
   };
+
+  function setGame(g) {
+    game = g;
+    el.body.setAttribute('data-game', g);
+    for (var i = 0; i < el.games.length; i++) el.games[i].setAttribute('aria-pressed', String(el.games[i].getAttribute('data-arg') === g));
+    SUI.setActive(g === 'sdk' && document.visibilityState !== 'hidden');
+    if (g === 'sdk') SUI.render(); else render();
+  }
 
   function plural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
   function fmtTime(ms) {
@@ -74,7 +85,7 @@
 
   function renderStats() {
     var now = Date.now(), h = '';
-    h += '<h2>Últimos 7 días</h2><table>' + HEAD + '<tbody>';
+    h += '<h2>24, últimos 7 días</h2><table>' + HEAD + '<tbody>';
     for (var t = 0; t < 4; t++) h += row(NAMES[t], J.sumDays(hist, now, 7, t));
     h += '</tbody><tfoot>' + row('Total', J.sumDays(hist, now, 7, -1)) + '</tfoot></table>';
     h += '<h2>Día por día</h2><table>' + HEAD + '<tbody>';
@@ -91,8 +102,9 @@
     var m = J.sumDays(hist, now, 30, -1);
     h += '<p class="nota">Últimos 30 días: ' + plural(m.ok, 'resuelta', 'resueltas') + ', ' + plural(m.ko, 'rendida', 'rendidas') +
       '. Tiempo = promedio desde que aparecen los números hasta que tocás un botón, con la pantalla apagada incluida.</p>';
+    h += SUI.statsHtml(now, NAMES);
     el.cuerpo.innerHTML = h;
-    el.version.textContent = 'Versión de los datos: ' + DATA.v;
+    el.version.textContent = 'Versión de los datos: 24 ' + DATA.v + ', sudoku ' + SUI.version();
   }
 
   function mergeHist(inc) {
@@ -111,16 +123,24 @@
     if (!btn) return;
     var action = btn.getAttribute('data-action');
 
+    if (action.slice(0, 2) === 'k-') { SUI.click(action.slice(2), btn.hasAttribute('data-arg') ? +btn.getAttribute('data-arg') : undefined); return; }
+    if (action === 'game') {
+      var g = btn.getAttribute('data-arg');
+      if (g !== game) { setGame(g); write(KG, g); }
+      return;
+    }
     if (action === 'stats') {
-      renderStats(); el.panel.hidden = false; el.juego.hidden = true;
+      SUI.setActive(false);
+      renderStats(); el.panel.hidden = false; el.app.hidden = true;
       el.titulo.focus(); return;
     }
     if (action === 'close') {
-      el.panel.hidden = true; el.juego.hidden = false; el.msg.textContent = '';
-      el.statsBtn.focus(); return;
+      el.panel.hidden = true; el.app.hidden = false; el.msg.textContent = '';
+      SUI.setActive(game === 'sdk' && document.visibilityState !== 'hidden');
+      document.querySelector((game === 'sdk' ? '.sudoku' : '.juego') + ' [data-action="stats"]').focus(); return;
     }
     if (action === 'export') {
-      el.respaldo.value = JSON.stringify({ j24: 1, hist: hist });
+      el.respaldo.value = JSON.stringify({ j24: 1, hist: hist, sdk: SUI.hist() });
       el.respaldo.select();
       if (navigator.clipboard) {
         navigator.clipboard.writeText(el.respaldo.value).then(
@@ -137,8 +157,9 @@
         return;
       }
       mergeHist(obj.hist); write(KH, JSON.stringify(hist));
+      SUI.mergeHist(obj.sdk);
       el.msg.textContent = 'Datos restaurados.';
-      renderStats(); render();
+      renderStats(); render(); SUI.render();
       return;
     }
 
@@ -152,16 +173,18 @@
     render();
   });
 
-  // Solo se dispara al volver a la app (no corre mientras está quieta):
-  // actualiza "Hoy" si pasó la medianoche con la app abierta.
+  // Solo se dispara al salir o volver a la app (no corre mientras está quieta):
+  // detiene o arranca el reloj del sudoku y actualiza "Hoy" si pasó la medianoche.
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && el.panel.hidden) render();
+    var vis = document.visibilityState === 'visible';
+    SUI.setActive(vis && game === 'sdk' && el.panel.hidden);
+    if (vis && el.panel.hidden) { render(); SUI.render(); }
   });
   // iOS solo muestra :active si hay un listener de toque; vacío y pasivo, no hace nada más.
   document.addEventListener('touchstart', function () {}, { passive: true });
 
   write(KS, JSON.stringify(state));
-  render();
+  setGame(game);
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function () {});
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});

@@ -1,8 +1,9 @@
 /* Service worker: todo desde la caché, la red solo como respaldo.
    VERSION la sella scripts/build.mjs con el hash del contenido. */
-const VERSION = 'c456e06ca7';
+const VERSION = '027865db2b';
 const CACHE = 'j24-' + VERSION;
 const FILES = ['./', 'index.html', 'styles.css', 'core.js', 'app.js', 'data.js',
+  'sudoku.js', 'sudoku-ui.js', 'sudoku-data.js',
   'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

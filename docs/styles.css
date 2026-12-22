@@ -9,6 +9,13 @@
   --boton: #121b2a;      /* superficie de botones */
   --boton-activo: #1d2b42;
   --tinta: #06152b;      /* texto sobre el botón celeste */
+  --apagado: #3b4b63;    /* número ya completo, botón sin efecto */
+  --linea: #1d2b42;      /* líneas finas del tablero */
+  --linea-caja: #4d6d9a; /* bordes de las cajas 3×3 */
+  --vecina: #0d1626;     /* fila, columna y caja de la casilla elegida */
+  --igual: #1b2c47;      /* mismo número que la casilla elegida */
+  --elegida: #2b4670;
+  --error: #f4a19a;      /* repetido o equivocado */
   --redondo: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
 }
@@ -48,19 +55,38 @@ button {
 button:active { background: var(--boton-activo); }
 button:focus-visible { outline: 2px solid var(--cielo); outline-offset: 2px; }
 
-/* ---------- pantalla de juego ---------- */
-.juego {
+/* ---------- marco y selector de juego ---------- */
+.app {
   height: 100%;
   display: grid;
-  grid-template-rows: auto auto 1fr auto auto auto;
+  grid-template-rows: auto minmax(0, 1fr);
   padding:
-    max(12px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-top))
     max(16px, env(safe-area-inset-right))
     max(10px, env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
 }
+.app[hidden] { display: none; }
 
-.juego[hidden] { display: none; }
+.juegos { display: flex; margin-left: -8px; }
+.juegos button {
+  min-height: 42px;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--tenue);
+  font-size: 22px;
+}
+.juegos button[aria-pressed="true"] { color: var(--cifra); font-weight: 700; }
+
+body[data-game="24"] .sudoku,
+body[data-game="sdk"] .juego { display: none; }
+
+/* ---------- pantalla del 24 ---------- */
+.juego {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto auto;
+}
 
 .niveles {
   display: grid;
@@ -167,6 +193,105 @@ body[data-state="shown"] .acciones-play { display: none; }
   font-size: 16px;
 }
 
+/* ---------- sudoku ---------- */
+.sudoku {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+}
+/* Una sola línea fija: el tablero no salta cuando cambia el mensaje. */
+.sudoku .nivel-desc {
+  height: 1.4em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* El tablero toma el cuadrado más grande que entre en el espacio libre. */
+.zona {
+  container-type: size;
+  min-height: 0;
+  display: grid;
+  place-items: start center;
+  margin-top: 4px;
+}
+.tablero {
+  --lado: min(100cqw, 100cqh);
+  width: var(--lado);
+  height: var(--lado);
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  background: var(--linea-caja);
+}
+.caja {
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--linea);
+}
+.c {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 0;
+  background: var(--negro);
+  color: var(--cielo);
+  font-size: calc(var(--lado) * 0.068);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.c.g { color: var(--cifra); font-weight: 700; }
+.c.peer { background: var(--vecina); }
+.c.mismo { background: var(--igual); }
+.c.sel { background: var(--elegida); }
+.c.mal { color: var(--error); }
+.c:focus-visible { outline-offset: -2px; }
+.notas {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  place-items: center;
+  color: var(--nube);
+  font-size: calc(var(--lado) * 0.032);
+  font-weight: 500;
+}
+.notas i { font-style: normal; }
+
+.herramientas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.herramientas button {
+  min-height: 44px;
+  background: transparent;
+  color: var(--cielo);
+  font-size: 16px;
+}
+.herramientas button[aria-pressed="true"] { background: var(--boton); font-weight: 600; }
+.herramientas button:disabled { color: var(--apagado); cursor: default; }
+
+.teclado {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+.teclado button {
+  min-height: max(56px, 8dvh);
+  color: var(--cifra);
+  font-size: 27px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+body[data-notas="1"] .teclado button { color: var(--cielo); font-size: 19px; font-weight: 500; }
+.teclado button.lleno { color: var(--apagado); }
+
 /* ---------- estadísticas ---------- */
 .panel {
   position: fixed;
@@ -232,4 +357,17 @@ textarea {
   }
   .solucion { min-height: 3.2em; }
   .acciones button { min-height: 52px; }
+
+  /* Sudoku: tablero a la izquierda, controles a la derecha. */
+  .sudoku {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    column-gap: 20px;
+  }
+  .zona { grid-column: 1; grid-row: 1 / -1; place-items: center; margin-top: 0; }
+  .sudoku > :not(.zona) { grid-column: 2; }
+  .herramientas { grid-row: 4; }
+  .teclado { grid-row: 5; }
+  .sudoku .pie { grid-row: 6; }
+  .teclado button { min-height: 48px; }
 }
