@@ -137,7 +137,8 @@
     if (action === 'manual') {
       SUI.setActive(false);
       el.manual.hidden = false; el.app.hidden = true;
-      document.getElementById(game === 'sdk' ? 'm-sdk' : 'm-24').scrollIntoView();
+      if (game === 'sdk') el.manual.scrollTop = 0;
+      else document.getElementById('m-24').scrollIntoView();
       el.manualTitulo.focus({ preventScroll: true }); return;
     }
     if (action === 'close') {

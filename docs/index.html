@@ -88,10 +88,12 @@
 </div>
 
 <section class="panel" id="panel" hidden aria-labelledby="panel-titulo">
-  <div class="panel-cab">
-    <h1 id="panel-titulo" tabindex="-1">Estadísticas</h1>
-    <button type="button" class="link" data-action="close">Volver</button>
-  </div>
+  <header class="fija">
+    <div class="panel-cab">
+      <h1 id="panel-titulo" tabindex="-1">Estadísticas</h1>
+      <button type="button" class="link volver" data-action="close">Volver</button>
+    </div>
+  </header>
   <div id="panel-cuerpo"></div>
   <h2>Copia de seguridad</h2>
   <p class="nota">Si borrás el ícono del inicio se borran los datos. Copiá el texto y guardalo en Notas; para recuperarlo, pegalo acá y tocá Restaurar.</p>
@@ -105,14 +107,16 @@
 </section>
 
 <section class="panel manual" id="manual" hidden aria-labelledby="manual-titulo">
-  <div class="panel-cab">
-    <h1 id="manual-titulo" tabindex="-1">Manual</h1>
-    <button type="button" class="link" data-action="close">Volver</button>
-  </div>
-  <nav class="manual-indice" aria-label="Secciones del manual">
-    <a href="#m-sdk">Sudoku</a>
-    <a href="#m-24">24</a>
-  </nav>
+  <header class="fija">
+    <div class="panel-cab">
+      <h1 id="manual-titulo" tabindex="-1">Manual</h1>
+      <button type="button" class="link volver" data-action="close">Volver</button>
+    </div>
+    <nav class="manual-indice" aria-label="Secciones del manual">
+      <a href="#m-sdk">Sudoku</a>
+      <a href="#m-24">24</a>
+    </nav>
+  </header>
 
   <article id="m-sdk">
     <h2>Sudoku</h2>

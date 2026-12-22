@@ -301,12 +301,24 @@ body[data-notas="1"] .teclado button { color: var(--cielo); font-size: 19px; fon
   -webkit-overflow-scrolling: touch;
   background: var(--negro);
   padding:
-    max(12px, env(safe-area-inset-top))
+    0
     max(16px, env(safe-area-inset-right))
     max(24px, env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
 }
 .panel[hidden] { display: none; }
+/* Encabezado fijo y opaco: tapa la zona de la hora (el texto no pasa por
+   debajo) y deja Volver siempre a mano. */
+.fija {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-right))) 0 calc(-1 * max(16px, env(safe-area-inset-left)));
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
+  background: var(--negro);
+  border-bottom: 1px solid var(--boton);
+}
+.volver { font-weight: 600; }
 .panel-cab {
   display: flex;
   align-items: center;
@@ -350,8 +362,8 @@ textarea {
 .panel-botones button { min-height: 52px; font-weight: 600; }
 
 /* ---------- manual ---------- */
-.manual article { max-width: 68ch; }
-.manual-indice { display: flex; gap: 8px; margin-top: 4px; }
+.manual article { max-width: 68ch; scroll-margin-top: calc(max(12px, env(safe-area-inset-top)) + 104px); }
+.manual-indice { display: flex; gap: 8px; }
 .manual-indice a {
   color: var(--cielo);
   font-size: 16px;
