@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Antes de cada commit: docs/ tiene que estar regenerado (si no, el iPhone no se actualiza) y las pruebas en verde.
+set -e
+node scripts/build.mjs --check
+npm test --silent >/dev/null 2>&1 || { echo "Las pruebas fallan: npm test"; exit 1; }

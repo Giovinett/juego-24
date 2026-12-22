@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'">
+<title>24</title>
+<meta name="description" content="Juntá los cuatro números para llegar a 24.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="24">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="play">
+
+<div class="juego" id="juego">
+  <nav class="niveles" aria-label="Nivel">
+    <button type="button" data-action="tier" data-arg="0" aria-pressed="false">Fácil</button>
+    <button type="button" data-action="tier" data-arg="1" aria-pressed="true">Media</button>
+    <button type="button" data-action="tier" data-arg="2" aria-pressed="false">Difícil</button>
+    <button type="button" data-action="tier" data-arg="3" aria-pressed="false">Experto</button>
+  </nav>
+  <p class="nivel-desc" id="desc"></p>
+
+  <main class="cifras" id="cifras" aria-label="Números">
+    <span></span><span></span><span></span><span></span>
+  </main>
+
+  <div class="solucion" aria-live="polite">
+    <p id="sol"></p>
+    <button type="button" class="otra" id="otra" data-action="alt"></button>
+  </div>
+
+  <div class="acciones acciones-play">
+    <button type="button" data-action="reveal">Ver solución</button>
+    <button type="button" class="si" data-action="solved">Resuelta</button>
+  </div>
+  <div class="acciones acciones-shown">
+    <button type="button" data-action="missed">No la saqué</button>
+    <button type="button" class="si" data-action="had">La tenía</button>
+  </div>
+
+  <footer class="pie">
+    <p id="hoy"></p>
+    <button type="button" class="link" id="deshacer" data-action="undo" hidden>Deshacer</button>
+    <button type="button" class="link" data-action="stats">Estadísticas</button>
+  </footer>
+</div>
+
+<section class="panel" id="panel" hidden aria-labelledby="panel-titulo">
+  <div class="panel-cab">
+    <h1 id="panel-titulo" tabindex="-1">Estadísticas</h1>
+    <button type="button" class="link" data-action="close">Volver</button>
+  </div>
+  <div id="panel-cuerpo"></div>
+  <h2>Copia de seguridad</h2>
+  <p class="nota">Si borrás el ícono del inicio se borran los datos. Copiá el texto y guardalo en Notas; para recuperarlo, pegalo acá y tocá Restaurar.</p>
+  <textarea id="respaldo" rows="4" spellcheck="false" autocomplete="off" aria-label="Datos de respaldo"></textarea>
+  <div class="panel-botones">
+    <button type="button" data-action="export">Copiar datos</button>
+    <button type="button" data-action="import">Restaurar</button>
+  </div>
+  <p class="nota" id="respaldo-msg" aria-live="polite"></p>
+  <p class="nota" id="version"></p>
+</section>
+
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

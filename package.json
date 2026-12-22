@@ -1,0 +1,11 @@
+{
+  "name": "juego-24",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "test": "node --test tests/",
+    "icons": "bash scripts/icons.sh"
+  }
+}
